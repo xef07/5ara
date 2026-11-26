@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff2f3">
+<meta name="description" content="سؤال صغير من رامي 💌">
+<title>بتحبيني؟ 💌</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: Tahoma, Arial, sans-serif;
+    color: #421b2c;
+    background: #fff2f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background:
+      radial-gradient(ellipse at 10% 85%, #ffcddd 0, transparent 46%),
+      radial-gradient(ellipse at 90% 5%, #ffd8dd 0, transparent 45%),
+      #fff2f3;
+  }
+  .card {
+    width: min(100%, 530px);
+    position: relative;
+    text-align: center;
+    border: 1px solid #fff;
+    border-radius: 36px;
+    padding: 44px 22px 25px;
+    background: #fffafb;
+    box-shadow: 0 24px 75px #8c244921, 0 3px 8px #8c244910;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid #f9dce5;
+    border-radius: 29px;
+    pointer-events: none;
+  }
+  .emblem {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    width: 104px;
+    height: 104px;
+    border-radius: 33px;
+    transform: rotate(-8deg);
+    background: linear-gradient(145deg, #ffe9f0, #ffcbdc);
+    box-shadow: 0 10px 22px #af305426, inset 0 1px white;
+  }
+  .emblem span {
+    font: bold 58px/1 Arial, sans-serif;
+    color: #bc2755;
+    text-shadow: 0 5px 0 #f7a8c0;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.45rem, 10vw, 4.4rem);
+    line-height: 1.25;
+    letter-spacing: -.035em;
+  }
+  p {
+    margin: 12px 0 0;
+    color: #763953;
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+  .choices {
+    position: relative;
+    height: 108px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 14px;
+  }
+  button {
+    min-width: 94px;
+    min-height: 49px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: bold 1rem Tahoma, Arial, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid #8a1945; outline-offset: 4px; }
+  .yes {
+    background: #b62250;
+    color: white;
+    box-shadow: 0 6px 0 #871739;
+  }
+  .yes:hover { background: #a41b45; }
+  .yes:active { transform: translateY(3px); box-shadow: 0 3px 0 #871739; }
+  .no {
+    color: #763953;
+    border-color: #f0cbd8;
+    background: #fff1f6;
+  }
+  .no.moving {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    transition: transform .26s cubic-bezier(.2,.85,.3,1.1);
+  }
+  .status { min-height: 1.8em; margin: 0; font-size: .9rem; }
+  .signature { margin: 15px 0 3px; color: #914867; font-size: .9rem; }
+  .result { min-height: 177px; padding-top: 18px; }
+  .result p { font-size: 1.18rem; }
+  .sparkles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .sparkle {
+    position: absolute;
+    top: 0;
+    color: #d92f65;
+    animation: fall var(--duration) ease-in both;
+    animation-delay: var(--delay);
+  }
+  .sparkle:nth-child(3n) { color: #96304e; }
+  .sparkle:nth-child(3n + 2) { color: #f178a0; }
+  @keyframes fall {
+    from { transform: translateY(-40px) rotate(0); opacity: 1; }
+    to { transform: translate(var(--drift), 105vh) rotate(420deg); opacity: 0; }
+  }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="emblem" aria-hidden="true"><span>♥</span></div>
+    <section id="question">
+      <h1>بتحبيني؟</h1>
+      <p>عندي سؤال صغير ليكي</p>
+      <div class="choices" id="choices">
+        <button type="button" class="yes" id="yes">أيوه ♥</button>
+        <button type="button" class="no" id="no">لأ</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </section>
+    <section class="result" id="result" hidden>
+      <h1 id="answer" tabindex="-1">وأنا بحبك أكتر ♥</h1>
+      <p>ولو سألتيني نفس السؤال ألف مرة،<br>هقولك أيوه في كل مرة.</p>
+    </section>
+    <p class="signature">من رامي، بكل حب</p>
+  </main>
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+<script>
+  const question = document.querySelector('#question');
+  const choices = document.querySelector('#choices');
+  const yes = document.querySelector('#yes');
+  const no = document.querySelector('#no');
+  const status = document.querySelector('#status');
+  const result = document.querySelector('#result');
+  const answer = document.querySelector('#answer');
+  const sparkles = document.querySelector('#sparkles');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const reactions = [
+    'لأ هربت منك 😂',
+    'واضح إن الزرار عنده رأي تاني',
+    'طب جربي تمسكيه تاني 😂',
+    'دي أسرع «لأ» في الدنيا'
+  ];
+  let attempts = 0;
+  let lastSide = null;
+
+  function dodge() {
+    const bounds = choices.getBoundingClientRect();
+    const width = no.offsetWidth;
+    const height = no.offsetHeight;
+    const previous = no.getBoundingClientRect();
+
+    if (!no.classList.contains('moving')) {
+      // Keep the Yes button in its original position as No leaves the row.
+      choices.style.paddingInlineEnd = `${width + 12}px`;
+      no.style.transform = `translate(${previous.left - bounds.left}px, ${previous.top - bounds.top}px)`;
+      no.classList.add('moving');
+      no.getBoundingClientRect();
+      lastSide = previous.left + width / 2 < bounds.left + bounds.width / 2 ? 'left' : 'right';
+    }
+
+    lastSide = lastSide === 'left' ? 'right' : 'left';
+    const x = lastSide === 'left' ? 6 : bounds.width - width - 6;
+    const y = bounds.height - height - 5;
+    const rotation = reduceMotion.matches ? 0 : (lastSide === 'left' ? -11 : 11);
+    no.style.transform = `translate(${x}px, ${y}px) rotate(${rotation}deg)`;
+
+    status.textContent = reactions[attempts % reactions.length];
+    attempts += 1;
+  }
+
+  // Click also covers touch and keyboard. A real mouse gets the hover gag.
+  no.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !reduceMotion.matches) dodge();
+  });
+  no.addEventListener('click', dodge);
+
+  window.addEventListener('resize', () => {
+    if (!no.classList.contains('moving')) return;
+    no.classList.remove('moving');
+    no.style.removeProperty('transform');
+    choices.style.removeProperty('padding-inline-end');
+    lastSide = null;
+  });
+
+  yes.addEventListener('click', () => {
+    question.hidden = true;
+    result.hidden = false;
+    answer.focus({ preventScroll: true });
+    if (reduceMotion.matches) return;
+
+    for (let i = 0; i < 35; i += 1) {
+      const heart = document.createElement('span');
+      heart.className = 'sparkle';
+      heart.textContent = '♥';
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.fontSize = `${12 + Math.random() * 24}px`;
+      heart.style.setProperty('--drift', `${Math.random() * 130 - 65}px`);
+      heart.style.setProperty('--delay', `${Math.random() * 0.6}s`);
+      heart.style.setProperty('--duration', `${1.6 + Math.random() * 1.5}s`);
+      heart.addEventListener('animationend', () => heart.remove(), { once: true });
+      sparkles.append(heart);
+    }
+  });
+</script>
+</body>
+</html>
